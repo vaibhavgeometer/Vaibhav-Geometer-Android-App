@@ -431,7 +431,12 @@ class _Sem6CourseCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () => openExternalUrl(context, course['pdfUrl'] as String),
+                onPressed: () => PdfService.openRemoteOrCached(
+                  context: context,
+                  url: course['pdfUrl'] as String,
+                  filename: course['pdfFilename'] as String,
+                  title: course['pdfLabel'] as String,
+                ),
                 icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
                 label: Text(
                   course['pdfLabel'] as String,

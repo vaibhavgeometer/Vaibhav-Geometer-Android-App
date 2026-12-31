@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
@@ -55,18 +56,60 @@ class PdfService {
   static Future<void> openRemoteOrCached({
     required String url,
     required String filename,
+    BuildContext? context,
+    String? title,
     bool forceBrowser = false,
   }) async {
     if (forceBrowser) {
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
       return;
     }
-    final cached = await getCachedFile(filename);
-    if (cached != null) {
-      await OpenFilex.open(cached.path);
-      return;
+
+    final label = title ?? filename;
+    final messenger = context != null && context.mounted ? ScaffoldMessenger.of(context) : null;
+
+    var file = await getCachedFile(filename);
+    if (file == null) {
+      messenger?.hideCurrentSnackBar();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text('Downloading $label…'),
+          duration: const Duration(seconds: 30),
+        ),
+      );
+      try {
+        file = await downloadPdf(url: url, filename: filename);
+        messenger?.hideCurrentSnackBar();
+      } catch (e) {
+        messenger?.hideCurrentSnackBar();
+        messenger?.showSnackBar(
+          SnackBar(
+            content: Text('Could not open $label: $e'),
+            action: SnackBarAction(
+              label: 'Browser',
+              onPressed: () {
+                launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+              },
+            ),
+          ),
+        );
+        return;
+      }
     }
-    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+
+    final result = await OpenFilex.open(file.path);
+    if (result.type != ResultType.done) {
+      messenger?.hideCurrentSnackBar();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text('No PDF app found to open $label (${result.message})'),
+          action: SnackBarAction(
+            label: 'Share',
+            onPressed: () => shareFile(file!, subject: label),
+          ),
+        ),
+      );
+    }
   }
 
   static Future<void> shareFile(File file, {String? subject}) async {

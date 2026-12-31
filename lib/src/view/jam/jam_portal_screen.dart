@@ -1131,8 +1131,10 @@ class _JamResourcesTab extends ConsumerWidget {
                 avatar: const Icon(Icons.key_outlined, size: 16, color: AppColors.warning),
                 label: Text(k['label']!, style: const TextStyle(fontSize: 12)),
                 onPressed: () => PdfService.openRemoteOrCached(
+                  context: context,
                   url: '${AppConstants.jamBaseUrl}/assets/PYQs_Answer%20Keys/${k['file']}',
                   filename: k['file']!,
+                  title: k['label']!,
                 ),
               ),
           ],

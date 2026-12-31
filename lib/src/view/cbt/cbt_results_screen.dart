@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaibhav_geometer_app/src/constants.dart';
 import 'package:vaibhav_geometer_app/src/model/cbt/cbt_models.dart';
 import 'package:vaibhav_geometer_app/src/model/jam/jam_providers.dart';
+import 'package:vaibhav_geometer_app/src/model/pdf/pdf_service.dart';
 import 'package:vaibhav_geometer_app/src/model/unpg/unpg_providers.dart';
 import 'package:vaibhav_geometer_app/src/styles/app_colors.dart';
 import 'package:vaibhav_geometer_app/src/utils/url_helper.dart';
@@ -388,7 +389,12 @@ class _CbtResultsScreenState extends ConsumerState<CbtResultsScreen> {
           if (res.test.portal == ExamPortal.jam) ...[
             const SizedBox(height: 6),
             OutlinedButton.icon(
-              onPressed: () => openExternalUrl(context, AppConstants.jamOriginalPyqsPdf),
+              onPressed: () => PdfService.openRemoteOrCached(
+                context: context,
+                url: AppConstants.jamOriginalPyqsPdf,
+                filename: 'MA2005-2026_Original_PYQs.pdf',
+                title: '22-Year Original PYQ Archive PDF',
+              ),
               icon: const Icon(Icons.picture_as_pdf_outlined),
               label: const Text('Open 22-Year Original PYQ Archive PDF'),
             ),

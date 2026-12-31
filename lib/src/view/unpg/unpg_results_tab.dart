@@ -204,8 +204,10 @@ class _UnpgResultsTabState extends ConsumerState<UnpgResultsTab> {
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () => PdfService.openRemoteOrCached(
+                    context: context,
                     url: s.absolutePdfUrl,
                     filename: 'UNPG_${s.roll}_Marksheet.pdf',
+                    title: '4-Semester Grade Sheet PDF',
                   ),
                   icon: const Icon(Icons.picture_as_pdf_outlined),
                   label: const Text('Open 4-Semester Grade Sheet PDF'),
@@ -475,8 +477,10 @@ class _UnpgResultsTabState extends ConsumerState<UnpgResultsTab> {
                     const SizedBox(height: 10),
                     OutlinedButton.icon(
                       onPressed: () => PdfService.openRemoteOrCached(
+                        context: context,
                         url: sp.absolutePdfUrl,
                         filename: 'UNPG_Semester_${sp.semester}_Results.pdf',
+                        title: 'Semester ${sp.roman} Result PDF',
                       ),
                       icon: const Icon(Icons.picture_as_pdf_outlined, size: 17),
                       label: Text('Open Semester ${sp.roman} Result PDF'),

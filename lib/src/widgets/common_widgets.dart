@@ -486,7 +486,12 @@ class _PdfActionTileState extends State<PdfActionTile> {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Saved offline: ${widget.title}')));
       }
-      await PdfService.openRemoteOrCached(url: widget.url, filename: widget.filename);
+      await PdfService.openRemoteOrCached(
+        context: mounted ? context : null,
+        url: widget.url,
+        filename: widget.filename,
+        title: widget.title,
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Download failed: $e')));
@@ -494,6 +499,19 @@ class _PdfActionTileState extends State<PdfActionTile> {
     } finally {
       if (mounted) setState(() => _downloading = false);
     }
+  }
+
+  Future<void> _openOrDownload() async {
+    if (_isCached) {
+      await PdfService.openRemoteOrCached(
+        context: context,
+        url: widget.url,
+        filename: widget.filename,
+        title: widget.title,
+      );
+      return;
+    }
+    await _downloadAndOpen();
   }
 
   @override
@@ -531,18 +549,13 @@ class _PdfActionTileState extends State<PdfActionTile> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    tooltip: _isCached ? 'Open offline PDF' : 'Download for offline',
+                    tooltip: _isCached ? 'Open offline PDF' : 'Download & open PDF',
                     icon: Icon(_isCached ? Icons.open_in_new : Icons.download_outlined, size: 20),
-                    onPressed: _isCached
-                        ? () => PdfService.openRemoteOrCached(
-                            url: widget.url,
-                            filename: widget.filename,
-                          )
-                        : _downloadAndOpen,
+                    onPressed: _downloading ? null : _openOrDownload,
                   ),
                 ],
               ),
-        onTap: () => PdfService.openRemoteOrCached(url: widget.url, filename: widget.filename),
+        onTap: _downloading ? null : _openOrDownload,
       ),
     );
   }
