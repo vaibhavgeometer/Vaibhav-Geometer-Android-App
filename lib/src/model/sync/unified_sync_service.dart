@@ -116,16 +116,31 @@ class CloudSyncNotifier extends Notifier<CloudSyncState> {
       } catch (_) {}
     }
 
-    final code = prefs.getString(AppConstants.prefSyncCode);
+    final rawCode = prefs.getString(AppConstants.prefSyncCode);
+    final validCode = (rawCode != null && rawCode.isNotEmpty && _isValidSyncCode(rawCode))
+        ? rawCode
+        : null;
+    if (rawCode != null && rawCode.isNotEmpty && validCode == null) {
+      prefs.remove(AppConstants.prefSyncCode);
+    }
     final apiUrl = prefs.getString(AppConstants.prefSyncApiUrl);
     return CloudSyncState(
-      syncCode: (code != null && code.isNotEmpty) ? code : null,
+      syncCode: validCode,
       apiUrl: (apiUrl != null && apiUrl.isNotEmpty) ? apiUrl : AppConstants.defaultSyncApiUrl,
       lastSyncTime: prefs.getString(AppConstants.prefSyncLastTime),
       autoSyncEnabled: prefs.getBool(AppConstants.prefSyncAutoEnabled) ?? true,
       writeTokens: tokens,
       revisions: revisions,
     );
+  }
+
+  static bool _isValidSyncCode(String code) {
+    final trimmed = code.trim();
+    if (trimmed.isEmpty) return false;
+    if (trimmed.contains(':') || trimmed.contains('/') || trimmed.contains('?')) return false;
+    if (!RegExp(r'^[A-Za-z0-9-]+$').hasMatch(trimmed)) return false;
+    final cleaned = CloudSyncState.cleanCodeKey(trimmed);
+    return cleaned.length >= 4 && cleaned.length <= 24;
   }
 
   String _randomFrom(String alphabet, int len) {
@@ -142,9 +157,14 @@ class CloudSyncNotifier extends Notifier<CloudSyncState> {
   String _normalizeCode(String input) {
     final trimmed = input.trim();
     if (trimmed.isEmpty) return '';
-    // Handle URLs like ?sync=VP-XXXX-XXXX.token
-    final uriMatch = RegExp(r'[?&]sync=([^&#]+)').firstMatch(trimmed);
+    // Handle URLs like ?sync=VP-XXXX-XXXX.token or #sync=VP-XXXX-XXXX.token
+    final uriMatch = RegExp(r'[?&#]sync=([^&#]+)').firstMatch(trimmed);
     final candidate = uriMatch != null ? Uri.decodeComponent(uriMatch.group(1)!) : trimmed;
+    // Reject raw URLs without a ?sync= parameter instead of turning them into "HTTPS://..."
+    if (uriMatch == null &&
+        (candidate.contains('://') || candidate.contains('/') || candidate.contains('?'))) {
+      return '';
+    }
     final codePart = candidate.split('.').first.trim().toUpperCase();
     final cleaned = codePart.replaceAll(RegExp(r'[^A-Z0-9]'), '');
     if (cleaned.length == 10 && cleaned.startsWith('VP')) {
@@ -153,12 +173,12 @@ class CloudSyncNotifier extends Notifier<CloudSyncState> {
     if (cleaned.length == 8 && !codePart.contains('-')) {
       return 'VP-${cleaned.substring(0, 4)}-${cleaned.substring(4, 8)}';
     }
-    return codePart;
+    return _isValidSyncCode(codePart) ? codePart : '';
   }
 
   String? _extractToken(String input) {
     final trimmed = input.trim();
-    final uriMatch = RegExp(r'[?&]sync=([^&#]+)').firstMatch(trimmed);
+    final uriMatch = RegExp(r'[?&#]sync=([^&#]+)').firstMatch(trimmed);
     final candidate = uriMatch != null ? Uri.decodeComponent(uriMatch.group(1)!) : trimmed;
     final dotIdx = candidate.indexOf('.');
     if (dotIdx == -1) return null;

@@ -152,25 +152,30 @@ class _ArtLightboxPageState extends State<_ArtLightboxPage> {
           ),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
             color: Colors.black87,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  art['tag']!,
-                  style: const TextStyle(
-                    color: AppColors.cyan,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      art['tag']!,
+                      style: const TextStyle(
+                        color: AppColors.cyan,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      art['description']!,
+                      style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  art['description']!,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
-                ),
-              ],
+              ),
             ),
           ),
         ],

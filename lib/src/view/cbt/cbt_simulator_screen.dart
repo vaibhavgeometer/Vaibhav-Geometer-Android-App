@@ -179,11 +179,13 @@ class _CbtSimulatorScreenState extends ConsumerState<CbtSimulatorScreen> {
       showDragHandle: true,
       builder: (ctx) {
         final total = widget.test.questions.length;
-        return DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.6,
-          maxChildSize: 0.88,
-          builder: (_, controller) => Column(
+        return SafeArea(
+          top: false,
+          child: DraggableScrollableSheet(
+            expand: false,
+            initialChildSize: 0.6,
+            maxChildSize: 0.88,
+            builder: (_, controller) => Column(
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -276,6 +278,7 @@ class _CbtSimulatorScreenState extends ConsumerState<CbtSimulatorScreen> {
                 ),
               ),
             ],
+            ),
           ),
         );
       },

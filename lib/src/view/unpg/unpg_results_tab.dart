@@ -138,7 +138,12 @@ class _UnpgResultsTabState extends ConsumerState<UnpgResultsTab> {
           final cs = Theme.of(ctx).colorScheme;
           return ListView(
             controller: controller,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              24 + MediaQuery.paddingOf(ctx).bottom,
+            ),
             children: [
               Text(s.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
               const SizedBox(height: 2),

@@ -31,6 +31,15 @@ class PdfService {
     return await f.exists() ? f : null;
   }
 
+  static Future<File> savePdfBytes(String filename, List<int> bytes) async {
+    final dir = await _cacheDir();
+    final file = File('${dir.path}/${_safeName(filename)}');
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsBytes(bytes, flush: true);
+    await tmp.rename(file.path);
+    return file;
+  }
+
   static Future<File> downloadPdf({required String url, required String filename}) async {
     final dir = await _cacheDir();
     final file = File('${dir.path}/${_safeName(filename)}');
@@ -40,8 +49,7 @@ class PdfService {
     if (resp.statusCode != 200) {
       throw Exception('Download failed (HTTP ${resp.statusCode})');
     }
-    await file.writeAsBytes(resp.bodyBytes, flush: true);
-    return file;
+    return savePdfBytes(filename, resp.bodyBytes);
   }
 
   static Future<void> openRemoteOrCached({

@@ -30,7 +30,7 @@ class UnpgPortalScreen extends ConsumerWidget {
       initialIndex: initialTab.clamp(0, 5),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('UNPG BSc Math & Physics'),
+          title: const Text('UNPG BSc Math & Physics', overflow: TextOverflow.ellipsis),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 12),
@@ -802,9 +802,10 @@ class _UnpgTrackerTabState extends ConsumerState<_UnpgTrackerTab> {
                     context: context,
                     isScrollControlled: true,
                     showDragHandle: true,
-                    builder: (ctx) => Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 22),
+                    builder: (ctx) => SafeArea(
+                      top: false,
                       child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 22),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -33,7 +33,13 @@ class HomeScreen extends ConsumerWidget {
               child: Image.asset('assets/images/icon-512.png', width: 28, height: 28),
             ),
             const SizedBox(width: 10),
-            const Text(AppConstants.appName),
+            const Expanded(
+              child: Text(
+                AppConstants.appName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         actions: [

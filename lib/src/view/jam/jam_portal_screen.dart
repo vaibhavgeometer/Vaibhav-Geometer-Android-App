@@ -7,6 +7,7 @@ import 'package:vaibhav_geometer_app/src/constants.dart';
 import 'package:vaibhav_geometer_app/src/model/cbt/cbt_models.dart';
 import 'package:vaibhav_geometer_app/src/model/jam/jam_models.dart';
 import 'package:vaibhav_geometer_app/src/model/jam/jam_providers.dart';
+import 'package:vaibhav_geometer_app/src/model/offline/offline_resource_service.dart';
 import 'package:vaibhav_geometer_app/src/model/pdf/pdf_service.dart';
 import 'package:vaibhav_geometer_app/src/model/settings/app_settings.dart';
 import 'package:vaibhav_geometer_app/src/styles/app_colors.dart';
@@ -28,7 +29,7 @@ class JamPortalScreen extends ConsumerWidget {
       length: 5,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('IIT JAM Mathematics'),
+          title: const Text('IIT JAM Mathematics', overflow: TextOverflow.ellipsis),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 12),
@@ -462,51 +463,54 @@ class _JamTrackerTabState extends ConsumerState<_JamTrackerTab> {
                       context: context,
                       isScrollControlled: true,
                       showDragHandle: true,
-                      builder: (ctx) => Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              'JAM ${p.year} • Q${p.questionNumber} (${p.topic})',
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              p.subTopic,
-                              style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
-                            ),
-                            const SizedBox(height: 10),
-                            QuestionImageCard(
-                              imageUrl: imgUrl,
-                              title: 'JAM ${p.year} Q${p.questionNumber}',
-                              maxHeight: 340,
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'Official Key: ${p.answer}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.success,
-                                      fontSize: 14,
+                      builder: (ctx) => SafeArea(
+                        top: false,
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'JAM ${p.year} • Q${p.questionNumber} (${p.topic})',
+                                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                p.subTopic,
+                                style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
+                              ),
+                              const SizedBox(height: 10),
+                              QuestionImageCard(
+                                imageUrl: imgUrl,
+                                title: 'JAM ${p.year} Q${p.questionNumber}',
+                                maxHeight: 340,
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Official Key: ${p.answer}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.success,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                FilledButton.icon(
-                                  onPressed: () {
-                                    ref.read(jamTrackerProvider.notifier).toggleSolved(p.id);
-                                    Navigator.of(ctx).pop();
-                                  },
-                                  icon: Icon(solved ? Icons.undo : Icons.check, size: 17),
-                                  label: Text(solved ? 'Mark Unsolved' : 'Mark Solved'),
-                                ),
-                              ],
-                            ),
-                          ],
+                                  FilledButton.icon(
+                                    onPressed: () {
+                                      ref.read(jamTrackerProvider.notifier).toggleSolved(p.id);
+                                      Navigator.of(ctx).pop();
+                                    },
+                                    icon: Icon(solved ? Icons.undo : Icons.check, size: 17),
+                                    label: Text(solved ? 'Mark Unsolved' : 'Mark Solved'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -990,12 +994,17 @@ class _JamAnalyticsTab extends ConsumerWidget {
   }
 }
 
-class _JamResourcesTab extends StatelessWidget {
+class _JamResourcesTab extends ConsumerWidget {
   const _JamResourcesTab({required this.data});
   final JamDataset data;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final offline = ref.watch(offlineDownloadProvider);
+    final offlineNotifier = ref.read(offlineDownloadProvider.notifier);
+    final shotStats = offline.stats[OfflineCategory.jamScreenshots] ?? const OfflineCategoryStats();
+    final pdfStats = offline.stats[OfflineCategory.jamPdfs] ?? const OfflineCategoryStats();
     final yearPdfs = data.pdfManifest.where((p) => p.isYearPaper).toList();
     final oosPdfs = data.pdfManifest.where((p) => p.isOutOfSyllabus).toList();
     final topicPdfs = data.pdfManifest.where((p) => !p.isYearPaper && !p.isOutOfSyllabus).toList();
@@ -1013,6 +1022,79 @@ class _JamResourcesTab extends StatelessWidget {
           onPressed: () => openExternalUrl(context, AppConstants.jamCalendarUrl),
           icon: const Icon(Icons.event_available_outlined),
           label: const Text('Add JAM 2027 to Google Calendar'),
+        ),
+        const SizedBox(height: 16),
+        const SectionHeader(
+          title: 'Offline Study Pack',
+          subtitle: 'Download on demand so the app stays under 100 MB',
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (offline.isDownloading) ...[
+                  LinearProgressIndicator(value: offline.progress > 0 ? offline.progress : null),
+                  const SizedBox(height: 8),
+                  Text(
+                    offline.lastMessage,
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: offlineNotifier.cancelDownload,
+                    icon: const Icon(Icons.stop_circle_outlined, size: 18),
+                    label: const Text('Cancel Download'),
+                  ),
+                ] else ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () =>
+                              offlineNotifier.downloadCategory(OfflineCategory.jamScreenshots),
+                          icon: Icon(
+                            shotStats.isComplete
+                                ? Icons.offline_pin
+                                : Icons.collections_outlined,
+                            size: 18,
+                          ),
+                          label: Text(
+                            shotStats.total > 0
+                                ? 'Screenshots (${shotStats.downloaded}/${shotStats.total})'
+                                : 'All Screenshots',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => offlineNotifier.downloadCategory(OfflineCategory.jamPdfs),
+                    icon: Icon(
+                      pdfStats.isComplete ? Icons.offline_pin : Icons.picture_as_pdf_outlined,
+                      size: 18,
+                    ),
+                    label: Text(
+                      pdfStats.total > 0
+                          ? 'Download All JAM PDFs (${pdfStats.downloaded}/${pdfStats.total})'
+                          : 'Download All JAM PDFs & Keys',
+                    ),
+                  ),
+                  if (offline.lastMessage.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      offline.lastMessage,
+                      style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ],
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 16),
         const SectionHeader(title: 'Core Official PDFs'),

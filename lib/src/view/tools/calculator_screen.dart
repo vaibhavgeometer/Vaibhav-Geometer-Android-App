@@ -9,9 +9,12 @@ Future<void> showCalculatorSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (ctx) => SizedBox(
-      height: MediaQuery.of(ctx).size.height * 0.78,
-      child: const _CalculatorBody(embedded: true),
+    builder: (ctx) => SafeArea(
+      top: false,
+      child: SizedBox(
+        height: MediaQuery.of(ctx).size.height * 0.78,
+        child: const _CalculatorBody(embedded: true),
+      ),
     ),
   );
 }

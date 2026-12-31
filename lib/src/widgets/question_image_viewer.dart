@@ -1,10 +1,13 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaibhav_geometer_app/src/model/offline/offline_resource_service.dart';
 import 'package:vaibhav_geometer_app/src/utils/url_helper.dart';
 
-/// Displays an official JAM/UNPG question screenshot with offline caching,
-/// subtle white backdrop for dark-mode readability of black-on-white exam scans,
-/// and tap-to-fullscreen pinch-to-zoom.
+/// Displays an official JAM/UNPG question screenshot with permanent offline
+/// storage lookup (falling back to network + cache), subtle white backdrop for
+/// dark-mode readability of black-on-white exam scans, and tap-to-zoom.
 class QuestionImageCard extends StatelessWidget {
   const QuestionImageCard({
     super.key,
@@ -43,7 +46,7 @@ class QuestionImageCard extends StatelessWidget {
         GestureDetector(
           onTap: () => showQuestionImageFullscreen(context, imageUrl: imageUrl, title: title),
           child: Container(
-            constraints: BoxConstraints(maxHeight: maxHeight, minHeight: 110),
+            constraints: BoxConstraints(maxHeight: maxHeight, minHeight: 88),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
@@ -51,40 +54,15 @@ class QuestionImageCard extends StatelessWidget {
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(
+              alignment: Alignment.center,
               children: [
-                Center(
-                  child: InteractiveViewer(
-                    minScale: 1,
-                    maxScale: 4,
-                    child: CachedNetworkImage(
-                      imageUrl: imageUrl,
-                      fit: BoxFit.contain,
-                      placeholder: (context, _) => const Padding(
-                        padding: EdgeInsets.all(32),
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                      errorWidget: (context, _, _) => Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.broken_image_outlined,
-                              size: 32,
-                              color: Colors.black45,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              fallbackText.isNotEmpty
-                                  ? fallbackText
-                                  : 'Screenshot unavailable offline. Connect to load.',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: Colors.black87, fontSize: 13),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 4,
+                  child: _OfflineAwareQuestionImage(
+                    imageUrl: imageUrl,
+                    fallbackText: fallbackText,
+                    fit: BoxFit.contain,
                   ),
                 ),
                 Positioned(
@@ -122,6 +100,118 @@ class QuestionImageCard extends StatelessWidget {
   }
 }
 
+class _OfflineAwareQuestionImage extends StatefulWidget {
+  const _OfflineAwareQuestionImage({
+    required this.imageUrl,
+    required this.fit,
+    this.fallbackText = '',
+    this.fullscreen = false,
+  });
+
+  final String imageUrl;
+  final BoxFit fit;
+  final String fallbackText;
+  final bool fullscreen;
+
+  @override
+  State<_OfflineAwareQuestionImage> createState() => _OfflineAwareQuestionImageState();
+}
+
+class _OfflineAwareQuestionImageState extends State<_OfflineAwareQuestionImage> {
+  File? _localFile;
+  bool _checked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolveLocal();
+  }
+
+  @override
+  void didUpdateWidget(covariant _OfflineAwareQuestionImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.imageUrl != widget.imageUrl) {
+      _localFile = null;
+      _checked = false;
+      _resolveLocal();
+    }
+  }
+
+  Future<void> _resolveLocal() async {
+    final sync = OfflineResourceService.getLocalImageFileSync(widget.imageUrl);
+    if (sync != null) {
+      if (mounted) {
+        setState(() {
+          _localFile = sync;
+          _checked = true;
+        });
+      }
+      return;
+    }
+    final f = await OfflineResourceService.getLocalImageFile(widget.imageUrl);
+    if (mounted) {
+      setState(() {
+        _localFile = f;
+        _checked = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_localFile != null) {
+      return Image.file(
+        _localFile!,
+        width: widget.fullscreen ? null : double.infinity,
+        fit: widget.fit,
+        errorBuilder: (context, _, _) => _buildNetworkImage(),
+      );
+    }
+    if (!_checked) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: CircularProgressIndicator(strokeWidth: 2.5),
+      );
+    }
+    return _buildNetworkImage();
+  }
+
+  Widget _buildNetworkImage() {
+    return CachedNetworkImage(
+      imageUrl: widget.imageUrl,
+      width: widget.fullscreen ? null : double.infinity,
+      fit: widget.fit,
+      placeholder: (context, _) => const Padding(
+        padding: EdgeInsets.all(28),
+        child: CircularProgressIndicator(strokeWidth: 2.5),
+      ),
+      errorWidget: (context, _, _) => widget.fullscreen
+          ? const Text('Could not load image.', style: TextStyle(color: Colors.black54))
+          : Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.broken_image_outlined,
+                    size: 32,
+                    color: Colors.black45,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    widget.fallbackText.isNotEmpty
+                        ? widget.fallbackText
+                        : 'Screenshot unavailable offline. Download in Settings → Offline Resources.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.black87, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
 void showQuestionImageFullscreen(
   BuildContext context, {
   required String imageUrl,
@@ -135,7 +225,12 @@ void showQuestionImageFullscreen(
       appBar: AppBar(
         backgroundColor: Colors.black87,
         foregroundColor: Colors.white,
-        title: Text(title, style: const TextStyle(fontSize: 15, color: Colors.white)),
+        title: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 15, color: Colors.white),
+        ),
         actions: [
           IconButton(
             tooltip: 'Open in browser',
@@ -144,18 +239,19 @@ void showQuestionImageFullscreen(
           ),
         ],
       ),
-      body: Container(
-        color: Colors.white,
-        child: InteractiveViewer(
-          minScale: 0.8,
-          maxScale: 6.0,
-          child: Center(
-            child: CachedNetworkImage(
-              imageUrl: imageUrl,
-              fit: BoxFit.contain,
-              placeholder: (context, _) => const CircularProgressIndicator(),
-              errorWidget: (context, _, _) =>
-                  const Text('Could not load image.', style: TextStyle(color: Colors.black54)),
+      body: SafeArea(
+        top: false,
+        child: Container(
+          color: Colors.white,
+          child: InteractiveViewer(
+            minScale: 0.8,
+            maxScale: 6.0,
+            child: Center(
+              child: _OfflineAwareQuestionImage(
+                imageUrl: imageUrl,
+                fit: BoxFit.contain,
+                fullscreen: true,
+              ),
             ),
           ),
         ),
