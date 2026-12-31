@@ -26,8 +26,8 @@ class UnpgPortalScreen extends ConsumerWidget {
     final tracker = ref.watch(unpgTrackerProvider);
 
     return DefaultTabController(
-      length: 5,
-      initialIndex: initialTab.clamp(0, 4),
+      length: 6,
+      initialIndex: initialTab.clamp(0, 5),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('UNPG BSc Math & Physics'),
@@ -45,8 +45,9 @@ class UnpgPortalScreen extends ConsumerWidget {
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             tabs: [
-              Tab(text: 'Papers (15)'),
-              Tab(text: 'PYQ Tracker'),
+              Tab(text: 'Sem VI (Active)'),
+              Tab(text: 'Sem V Archive (15)'),
+              Tab(text: 'Sem V Tracker'),
               Tab(text: 'Results (I–IV)'),
               Tab(text: 'Videos & Custom'),
               Tab(text: 'PDFs & Schedule'),
@@ -58,6 +59,7 @@ class UnpgPortalScreen extends ConsumerWidget {
           AsyncError(:final error) => Center(child: Text('Failed to load UNPG data: $error')),
           AsyncData(value: final data) => TabBarView(
             children: [
+              _UnpgSem6Tab(tracker: tracker),
               _UnpgTestsTab(data: data, tracker: tracker),
               _UnpgTrackerTab(data: data, tracker: tracker),
               const UnpgResultsTab(),
@@ -66,6 +68,379 @@ class UnpgPortalScreen extends ConsumerWidget {
             ],
           ),
         },
+      ),
+    );
+  }
+}
+
+class _UnpgSem6Tab extends StatelessWidget {
+  const _UnpgSem6Tab({required this.tracker});
+  final UnpgTrackerState tracker;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final mathCourses =
+        AppConstants.unpgSem6Courses.where((c) => c['subject'] == 'Mathematics').toList();
+    final physicsCourses =
+        AppConstants.unpgSem6Courses.where((c) => c['subject'] == 'Physics').toList();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+      children: [
+        // Active Semester VI Banner
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.success.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.success.withValues(alpha: 0.38)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.bolt_rounded, color: AppColors.success, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Current Session: Semester VI Active (2026–2027)',
+                      style: TextStyle(
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'UNPG Padrauna / DDUGU • NEP 2020 • 6 Courses (4 Theory + 2 Practical) • 20 Credits',
+                      style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // 8-Semester Roadmap Strip
+        SizedBox(
+          height: 58,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final sem in const [
+                ('Sem I', 'Completed', AppColors.cyan),
+                ('Sem II', 'Completed', AppColors.cyan),
+                ('Sem III', 'Completed', AppColors.cyan),
+                ('Sem IV', 'Completed', AppColors.cyan),
+                ('Sem V', 'Archived', AppColors.warning),
+                ('Sem VI', 'Ongoing', AppColors.success),
+                ('Sem VII', 'Upcoming', AppColors.indigo),
+                ('Sem VIII', 'Upcoming', AppColors.indigo),
+              ]) ...[
+                Container(
+                  width: 84,
+                  margin: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: sem.$1 == 'Sem VI'
+                        ? AppColors.success.withValues(alpha: 0.14)
+                        : sem.$1 == 'Sem V'
+                        ? AppColors.warning.withValues(alpha: 0.10)
+                        : cs.surfaceContainerHighest.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: sem.$1 == 'Sem VI'
+                          ? AppColors.success.withValues(alpha: 0.55)
+                          : sem.$1 == 'Sem V'
+                          ? AppColors.warning.withValues(alpha: 0.4)
+                          : cs.outlineVariant.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        sem.$1,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                          color: (sem.$1 == 'Sem VI' || sem.$1 == 'Sem V') ? sem.$3 : null,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        sem.$2,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: sem.$3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        const SectionHeader(
+          title: 'Mathematics Core Courses (10 Credits)',
+          subtitle: 'MAT 304F – MAT 306F • 25 Internal + 75 External',
+        ),
+        const SizedBox(height: 8),
+        for (final course in mathCourses) ...[
+          _Sem6CourseCard(course: course),
+          const SizedBox(height: 10),
+        ],
+        const SizedBox(height: 8),
+
+        const SectionHeader(
+          title: 'Physics Core Courses & Lab (10 Credits)',
+          subtitle: 'PHY 304F – PHY 306F • DDUGU Core',
+        ),
+        const SizedBox(height: 8),
+        for (final course in physicsCourses) ...[
+          _Sem6CourseCard(course: course),
+          const SizedBox(height: 10),
+        ],
+        const SizedBox(height: 10),
+
+        const SectionHeader(
+          title: 'Semester VI Official Syllabi',
+          subtitle: '2 Official DDUGU Syllabus PDFs Available',
+        ),
+        const SizedBox(height: 8),
+        const PdfActionTile(
+          title: 'Mathematics 6th Sem Official Syllabus',
+          subtitle: 'MAT 304F, MAT 305F & MAT 306F • 466 KB',
+          url: AppConstants.unpgSem6MathSyllabusPdf,
+          filename: 'Math_6th_Sem_Syllabus.pdf',
+        ),
+        const SizedBox(height: 8),
+        const PdfActionTile(
+          title: 'Physics 6th Sem Official Syllabus',
+          subtitle: 'PHY 304F, PHY 305F & PHY 306F • 281 KB',
+          url: AppConstants.unpgSem6PhysicsSyllabusPdf,
+          filename: 'Physics_6th_Sem_Syllabus.pdf',
+        ),
+        const SizedBox(height: 16),
+
+        // Archived Semester V Quick Access Card
+        Card(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: AppColors.warning.withValues(alpha: 0.45)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.inventory_2_outlined, color: AppColors.warning, size: 20),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Archived: Semester V Exam & CBT Portal',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          color: AppColors.warning,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Completed Dec 2026. All 15 official papers (2023–2026), 90-min CBT mock tests, '
+                  '750-question PYQ tracker (${tracker.solvedCount}/750 solved), 16 YouTube video solutions, '
+                  'custom PDF builder, and the final exam timetable remain preserved.',
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant, height: 1.4),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.tonalIcon(
+                      onPressed: () => DefaultTabController.of(context).animateTo(1),
+                      icon: const Icon(Icons.timer_outlined, size: 16),
+                      label: const Text('15 CBT Mocks'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => DefaultTabController.of(context).animateTo(2),
+                      icon: const Icon(Icons.track_changes_outlined, size: 16),
+                      label: const Text('PYQ Tracker'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => DefaultTabController.of(context).animateTo(4),
+                      icon: const Icon(Icons.play_circle_outline, size: 16),
+                      label: const Text('16 Videos'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => DefaultTabController.of(context).animateTo(5),
+                      icon: const Icon(Icons.folder_outlined, size: 16),
+                      label: const Text('PDFs & Schedule'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Sem6CourseCard extends StatelessWidget {
+  const _Sem6CourseCard({required this.course});
+  final Map<String, dynamic> course;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isPractical = course['isPractical'] == true;
+    final badgeColor = isPractical ? AppColors.purple : AppColors.cyan;
+    final parts = (course['parts'] as List<dynamic>).cast<Map<String, dynamic>>();
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  course['code'] as String,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12.5,
+                    color: cs.primary,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: badgeColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: badgeColor.withValues(alpha: 0.35)),
+                  ),
+                  child: Text(
+                    course['type'] as String,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: badgeColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              course['title'] as String,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              course['description'] as String,
+              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant, height: 1.4),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                Text(
+                  course['metaLeft'] as String,
+                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                ),
+                Text(
+                  course['metaRight'] as String,
+                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Theme(
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 6),
+                title: Text(
+                  isPractical ? 'View Lab Experiments' : 'View Syllabus Units',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: cs.primary,
+                  ),
+                ),
+                children: [
+                  for (final part in parts) ...[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 6, bottom: 4),
+                        child: Text(
+                          part['label'] as String,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                    for (final item in (part['items'] as List<dynamic>).cast<String>())
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6, bottom: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('• ', style: TextStyle(fontWeight: FontWeight.bold)),
+                            Expanded(
+                              child: Text(
+                                item,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: cs.onSurfaceVariant,
+                                  height: 1.38,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => openExternalUrl(context, course['pdfUrl'] as String),
+                icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                label: Text(
+                  course['pdfLabel'] as String,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -96,6 +471,39 @@ class _UnpgTestsTabState extends State<_UnpgTestsTab> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
+        Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: AppColors.warning.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.warning.withValues(alpha: 0.38)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.inventory_2_outlined, color: AppColors.warning, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Archived Portal — Semester V completed Dec 2026. Semester VI is now active.',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => DefaultTabController.of(context).animateTo(0),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                child: const Text('Sem VI', style: TextStyle(fontSize: 11.5)),
+              ),
+            ],
+          ),
+        ),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -551,6 +959,12 @@ class _UnpgVideosAndCustomTabState extends State<_UnpgVideosAndCustomTab> {
                                     questions: _pool(),
                                   );
                                   await PdfService.shareFile(file, subject: 'Custom UNPG PDF');
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text('Failed to export PDF: $e')),
+                                    );
+                                  }
                                 } finally {
                                   if (mounted) setState(() => _exporting = false);
                                 }
@@ -603,9 +1017,16 @@ class _UnpgVideosAndCustomTabState extends State<_UnpgVideosAndCustomTab> {
   }
 }
 
-class _UnpgPdfsAndScheduleTab extends StatelessWidget {
+class _UnpgPdfsAndScheduleTab extends StatefulWidget {
   const _UnpgPdfsAndScheduleTab({required this.data});
   final UnpgDataset data;
+
+  @override
+  State<_UnpgPdfsAndScheduleTab> createState() => _UnpgPdfsAndScheduleTabState();
+}
+
+class _UnpgPdfsAndScheduleTabState extends State<_UnpgPdfsAndScheduleTab> {
+  bool _showTimetable = false;
 
   @override
   Widget build(BuildContext context) {
@@ -614,63 +1035,132 @@ class _UnpgPdfsAndScheduleTab extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         const SectionHeader(
-          title: '5th Sem Exam Time Table (2026–27)',
-          subtitle: 'Revised Notice 08 Dec 2026 • UNPG Padrauna / DDUGU',
+          title: 'Semester VI Official Syllabi (Active)',
+          subtitle: 'DDUGU NEP 2020 • Mathematics & Physics',
         ),
         const SizedBox(height: 8),
-        for (final row in AppConstants.unpgTimetable) ...[
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(13),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        '${row['code']} — ${row['title']}',
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+        const PdfActionTile(
+          title: 'Mathematics 6th Sem Official Syllabus',
+          subtitle: 'MAT 304F, MAT 305F & MAT 306F • 466 KB',
+          url: AppConstants.unpgSem6MathSyllabusPdf,
+          filename: 'Math_6th_Sem_Syllabus.pdf',
+        ),
+        const SizedBox(height: 8),
+        const PdfActionTile(
+          title: 'Physics 6th Sem Official Syllabus',
+          subtitle: 'PHY 304F, PHY 305F & PHY 306F • 281 KB',
+          url: AppConstants.unpgSem6PhysicsSyllabusPdf,
+          filename: 'Physics_6th_Sem_Syllabus.pdf',
+        ),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.event_available_outlined, color: AppColors.warning, size: 18),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '5th Sem Exam Time Table (Completed)',
+                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                          ),
+                          Text(
+                            'Revised Notice 08 Dec 2026 • Completed Dec 2026',
+                            style: TextStyle(fontSize: 11, color: AppColors.warning),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        '${row['dateLabel']} • ${row['timeLabel']}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: cs.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => setState(() => _showTimetable = !_showTimetable),
+                      icon: Icon(
+                        _showTimetable ? Icons.expand_less : Icons.expand_more,
+                        size: 18,
                       ),
-                      const Spacer(),
-                      LiveCountdownWidget(
-                        targetDate: DateTime.parse(row['isoStart']!),
-                        title: row['code']!,
-                        compact: true,
+                      label: Text(_showTimetable ? 'Hide' : 'Show'),
+                    ),
+                  ],
+                ),
+                if (_showTimetable) ...[
+                  const SizedBox(height: 8),
+                  for (final row in AppConstants.unpgTimetable) ...[
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(row['note']!, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${row['code']} — ${row['title']}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                '${row['dateLabel']} • ${row['timeLabel']}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: cs.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              LiveCountdownWidget(
+                                targetDate: DateTime.parse(row['isoStart']!),
+                                title: row['code']!,
+                                compact: true,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            row['note']!,
+                            style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
-              ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-        ],
-        const SizedBox(height: 14),
-        const SectionHeader(title: 'Official Syllabus & Paper PDFs'),
+        ),
+        const SizedBox(height: 16),
+        const SectionHeader(title: 'Archived Semester V Syllabus & Paper PDFs'),
         const SizedBox(height: 8),
         const PdfActionTile(
           title: '5th Semester Official Syllabus',
-          subtitle: 'CBCS / NEP 2020 official syllabus PDF',
+          subtitle: 'CBCS / NEP 2020 official syllabus PDF (Archived)',
           url: AppConstants.unpgSyllabusPdf,
           filename: 'UNPG_5th_Sem_Syllabus.pdf',
         ),
         const SizedBox(height: 8),
-        for (final p in data.pdfManifest) ...[
+        for (final p in widget.data.pdfManifest) ...[
           PdfActionTile(
             title: '${p.courseCode} (${p.year}) — ${p.courseTitle}',
             subtitle: '${p.totalQuestions} MCQs • ${p.sizeMb} MB',

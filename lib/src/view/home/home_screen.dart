@@ -98,7 +98,7 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 2),
                       const Text(
-                        'Mathematics • UNPG Padrauna • IIT JAM MA',
+                        AppConstants.appTagline,
                         style: TextStyle(
                           color: AppColors.cyan,
                           fontSize: 12,
@@ -123,6 +123,11 @@ class HomeScreen extends ConsumerWidget {
                             onTap: () => Navigator.of(
                               context,
                             ).push(MaterialPageRoute<void>(builder: (_) => const ContactScreen())),
+                          ),
+                          _HeroChip(
+                            icon: Icons.sports_esports_outlined,
+                            label: 'Games',
+                            onTap: () => openExternalUrl(context, AppConstants.gamesUrl),
                           ),
                         ],
                       ),
@@ -163,12 +168,14 @@ class HomeScreen extends ConsumerWidget {
               Expanded(
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
-                  onTap: () => onSwitchTab(2),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const UnpgPortalScreen(initialTab: 1)),
+                  ),
                   child: StatTile(
-                    label: 'UNPG Sem V',
+                    label: 'Sem V Archive',
                     value: '${unpgTracker.solvedCount}/750',
                     subtitle: 'Today: ${unpgTracker.solvedTodayCount} • 15 Papers',
-                    icon: Icons.school_outlined,
+                    icon: Icons.inventory_2_outlined,
                     color: AppColors.indigo,
                   ),
                 ),
@@ -193,20 +200,30 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           _PortalBannerCard(
             icon: Icons.school_outlined,
-            color: AppColors.indigo,
-            title: 'UNPG B.Sc. Math & Physics Sem V',
-            subtitle: '15 Official Papers • 750 MCQs • 16 Video Solutions • Exam Timetable',
+            color: AppColors.success,
+            title: 'UNPG Sem VI (Active Portal)',
+            subtitle: 'MAT 304F–306F & PHY 304F–306F • 20 Credits • Official Syllabi',
             onTap: () => onSwitchTab(2),
           ),
           const SizedBox(height: 8),
           _PortalBannerCard(
+            icon: Icons.inventory_2_outlined,
+            color: AppColors.warning,
+            title: 'Archive: UNPG Sem V Exams & CBT',
+            subtitle: '15 Official Papers • 750 MCQs • 16 Video Solutions • Completed Dec 2026',
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const UnpgPortalScreen(initialTab: 1))),
+          ),
+          const SizedBox(height: 8),
+          _PortalBannerCard(
             icon: Icons.leaderboard_outlined,
-            color: AppColors.success,
+            color: AppColors.indigo,
             title: 'UNPG Semesters I–IV Cohort Results',
             subtitle: '70 Students • CGPA Rankings • 42 Course Toppers • Grade Charts',
             onTap: () => Navigator.of(
               context,
-            ).push(MaterialPageRoute<void>(builder: (_) => const UnpgPortalScreen(initialTab: 2))),
+            ).push(MaterialPageRoute<void>(builder: (_) => const UnpgPortalScreen(initialTab: 3))),
           ),
           const SizedBox(height: 8),
           _PortalBannerCard(
@@ -296,6 +313,23 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
           ],
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.icon(
+                onPressed: () => openExternalUrl(context, AppConstants.githubProfileUrl),
+                icon: const Icon(Icons.open_in_new, size: 16),
+                label: const Text('GitHub Profile'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => openExternalUrl(context, AppConstants.androidLatestReleaseUrl),
+                icon: const Icon(Icons.new_releases_outlined, size: 16),
+                label: const Text('Latest Release (v${AppConstants.appVersion})'),
+              ),
+            ],
+          ),
         ],
       ),
     );

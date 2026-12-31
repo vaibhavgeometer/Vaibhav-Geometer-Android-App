@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -91,5 +92,15 @@ void main() {
     expect(find.text('UNPG'), findsOneWidget);
     expect(find.text('Art'), findsOneWidget);
     expect(find.text('Tools'), findsOneWidget);
+    expect(
+      find.text('Math, Chess, Coding, Vibecoding, Badminton, Football, Philosophy'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('UNPG Sem VI (Active Portal)'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('UNPG Sem VI (Active Portal)'), findsOneWidget);
   });
 }

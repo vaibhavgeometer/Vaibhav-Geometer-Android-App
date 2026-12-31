@@ -3,8 +3,8 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'Vaibhav Geometer';
-  static const String appTagline = 'Mathematics • Academic Portals • Digital Art';
-  static const String appVersion = '1.0.0';
+  static const String appTagline = 'Math, Chess, Coding, Vibecoding, Badminton, Football, Philosophy';
+  static const String appVersion = '1.1.0';
   static const String authorName = 'Vaibhav Priyadarshi';
   static const String authorHandle = 'vaibhavgeometer';
   static const String authorEmail = 'vaibhav27182@gmail.com';
@@ -13,6 +13,8 @@ class AppConstants {
   static const String unpgBaseUrl = '$websiteBaseUrl/academic/UNPG';
   static const String cuetBaseUrl = '$websiteBaseUrl/academic/CUET-PG';
   static const String githubProfileUrl = 'https://github.com/vaibhavgeometer';
+  static const String androidRepoUrl = 'https://github.com/vaibhavgeometer/Vaibhav-Geometer-Android-App';
+  static const String androidLatestReleaseUrl = '$androidRepoUrl/releases/latest';
   static const String linktreeUrl = 'https://linktr.ee/vaibhavgeometer';
   static const String gamesUrl = 'https://vaibhavgames.github.io/';
   static const String defaultSyncApiUrl =
@@ -33,6 +35,10 @@ class AppConstants {
   static const String jamAnalyticsReportPdf =
       '$jamBaseUrl/assets/IIT_JAM_MA_Project_Statistics_and_Analytics_Report.pdf';
   static const String unpgSyllabusPdf = '$unpgBaseUrl/5th-sem/5th%20Sem%20Syllabus.pdf';
+  static const String unpgSem6MathSyllabusPdf =
+      '$unpgBaseUrl/6th-sem/Math_6th_Sem_Syllabus.pdf';
+  static const String unpgSem6PhysicsSyllabusPdf =
+      '$unpgBaseUrl/6th-sem/Physics_6th_Sem_Syllabus.pdf';
 
   // JAM Answer Key PDFs (2005-2026)
   static const List<Map<String, String>> jamAnswerKeys = [
@@ -157,9 +163,216 @@ class AppConstants {
     },
     {
       'name': 'Vaibhav-Geometer-Android-App',
-      'description': 'This native Flutter Android companion app with full offline datasets, CBT exam simulator, live cloud sync, and analytics.',
+      'description': 'Flutter Android app with full vaibhavgeometer.github.io parity across academic portals, exams, and gallery.',
       'language': 'Flutter / Dart',
       'url': 'https://github.com/vaibhavgeometer/Vaibhav-Geometer-Android-App',
+    },
+    {
+      'name': 'vaibhavgames/vaibhavgames.github.io',
+      'description': 'Web portal for Vaibhav Games featuring interactive browser games and board game experiences.',
+      'language': 'JavaScript',
+      'url': 'https://github.com/vaibhavgames/vaibhavgames.github.io',
+    },
+    {
+      'name': 'vaibhavgames/Vaibhav-Games-Android-App',
+      'description': 'Android application bringing Vaibhav Games to mobile devices.',
+      'language': 'JavaScript',
+      'url': 'https://github.com/vaibhavgames/Vaibhav-Games-Android-App',
+    },
+  ];
+
+  // UNPG Semester VI (Active, 2026–2027) Course Matrix
+  static const List<Map<String, dynamic>> unpgSem6Courses = [
+    {
+      'code': 'MAT 304F',
+      'subject': 'Mathematics',
+      'type': 'Core · 4 Credits',
+      'isPractical': false,
+      'title': 'Metric Spaces and Complex Analysis',
+      'description':
+          'Foundations of metric spaces (open/closed sets, completeness, Banach fixed point theorem, compactness, connectedness) and complex analysis (analytic functions, Cauchy–Riemann equations, contour integration, series, residues).',
+      'metaLeft': 'Theory (L-T-P: 4-0-0)',
+      'metaRight': '25 Internal + 75 External',
+      'pdfUrl': unpgSem6MathSyllabusPdf,
+      'pdfLabel': 'Math 6th Sem Syllabus (PDF · 466 KB)',
+      'pdfFilename': 'Math_6th_Sem_Syllabus.pdf',
+      'parts': [
+        {
+          'label': 'Part A — Metric Spaces',
+          'items': [
+            'Unit I: Metric spaces, pseudo-metric, open/closed spheres, neighborhoods, interior, exterior, boundary, limit points, closure, dense & separable spaces.',
+            'Unit II: Subspaces, sequences & convergence, Cauchy sequences, complete metric spaces, isometry.',
+            'Unit III: Continuous & uniformly continuous mappings, homeomorphism, contraction mapping, Banach fixed point theorem.',
+            'Unit IV: Compactness, finite intersection property, sequential compactness, separated sets, connectedness & components.',
+          ],
+        },
+        {
+          'label': 'Part B — Complex Analysis',
+          'items': [
+            'Unit V: Complex numbers, stereographic projection, continuity & differentiability, analytic functions, Cauchy–Riemann equations, harmonic functions.',
+            'Unit VI: Complex integration, Cauchy–Goursat theorem, Cauchy’s integral formula & derivatives, Cauchy’s inequality, Liouville’s theorem.',
+            'Unit VII: Convergence tests for series (comparison, integral, ratio, root, Raabe’s, De Morgan, Cauchy’s condensation), Taylor & Laurent series.',
+            'Unit VIII: Zeros & poles, isolated singularities, residues, residue at infinity, Cauchy’s residue theorem, improper & trigonometric integrals.',
+          ],
+        },
+      ],
+    },
+    {
+      'code': 'MAT 305F',
+      'subject': 'Mathematics',
+      'type': 'Core · 4 Credits',
+      'isPractical': false,
+      'title': 'Numerical Analysis and Operations Research',
+      'description':
+          'Numerical techniques for interpolation, root-finding, linear systems, differentiation, integration, and ODEs, paired with linear programming, Simplex, duality, transportation, assignment, and game theory.',
+      'metaLeft': 'Theory (L-T-P: 4-0-0)',
+      'metaRight': '25 Internal + 75 External',
+      'pdfUrl': unpgSem6MathSyllabusPdf,
+      'pdfLabel': 'Math 6th Sem Syllabus (PDF · 466 KB)',
+      'pdfFilename': 'Math_6th_Sem_Syllabus.pdf',
+      'parts': [
+        {
+          'label': 'Part A — Numerical Analysis',
+          'items': [
+            'Unit I: Errors, finite differences & operators, Newton’s forward/backward, divided difference, and Lagrange interpolation.',
+            'Unit II: Bisection, Regula-Falsi, Newton–Raphson, Iteration; Gauss elimination, Gauss–Jordan, LU decomposition & Gauss–Seidel.',
+            'Unit III: Numerical differentiation; Trapezoidal, Simpson’s 1/3 & 3/8, and Weddle’s quadrature rules.',
+            'Unit IV: ODE numerical solutions: Picard, Taylor series, Euler, Modified Euler & Runge–Kutta methods.',
+          ],
+        },
+        {
+          'label': 'Part B — Operations Research',
+          'items': [
+            'Unit V: Mathematical modeling, convex sets & functions, LPP graphical & analytical solutions, canonical & standard forms.',
+            'Unit VI: Simplex, Big-M, Two-Phase methods, duality theory & Dual Simplex method.',
+            'Unit VII: Transportation problem (IBFS, MODI optimality, degeneracy, maximization) & Assignment problem (Hungarian method).',
+            'Unit VIII: Game Theory: two-person zero-sum games, minimax–maximin, saddle points, dominance rules & graphical 2×n / m×2 solutions.',
+          ],
+        },
+      ],
+    },
+    {
+      'code': 'MAT 306F',
+      'subject': 'Mathematics',
+      'type': 'Practical · 2 Credits',
+      'isPractical': true,
+      'title': 'Practical (Computer Lab — Numerical Methods)',
+      'description':
+          'Hands-on numerical computation using SageMath, Mathematica, MATLAB, Maple, Scilab, R, Python, or C programming covering root-finding, linear systems, interpolation, quadrature, ODEs, and difference equations.',
+      'metaLeft': 'Practical Lab (L-T-P: 0-0-4)',
+      'metaRight': '25 Internal + 75 External',
+      'pdfUrl': unpgSem6MathSyllabusPdf,
+      'pdfLabel': 'Math 6th Sem Syllabus (PDF · 466 KB)',
+      'pdfFilename': 'Math_6th_Sem_Syllabus.pdf',
+      'parts': [
+        {
+          'label': 'Lab Experiments (1–8)',
+          'items': [
+            '1. Equations: Bisection, Regula-Falsi, Newton–Raphson & Iteration methods.',
+            '2. Linear Systems: LU decomposition, Gaussian elimination & Gauss–Seidel.',
+            '3. Interpolation: Newton’s forward/backward, Lagrange & divided difference.',
+            '4–5. Integration: Trapezoidal, Simpson’s 1/3, Simpson’s 3/8 & Weddle’s rules.',
+            '6. ODEs: Euler & Runge–Kutta methods.',
+            '7–8. Difference Equations: Picard method & Taylor series method.',
+          ],
+        },
+      ],
+    },
+    {
+      'code': 'PHY 304F',
+      'subject': 'Physics',
+      'type': 'Theory · 4 Credits',
+      'isPractical': false,
+      'title': 'Solid State Physics & Nuclear Physics',
+      'description':
+          'Crystal structures, X-ray diffraction, reciprocal lattice, crystal bonding, lattice vibrations & band theory, alongside nuclear properties, decays, models, reactions, accelerators, detectors & elementary particles.',
+      'metaLeft': 'Theory (Credits: 4+0)',
+      'metaRight': 'DDUGU Core',
+      'pdfUrl': unpgSem6PhysicsSyllabusPdf,
+      'pdfLabel': 'Physics 6th Sem Syllabus (PDF · 281 KB)',
+      'pdfFilename': 'Physics_6th_Sem_Syllabus.pdf',
+      'parts': [
+        {
+          'label': 'Part A — Solid State Physics',
+          'items': [
+            'Unit 1 (Crystal Structure): Lattice & basis, symmetry, point/space groups, 2D/3D Bravais lattices, Miller indices, HCP, FCC, Diamond, ZnS, NaCl, CsCl.',
+            'Unit 2 (Crystal Diffraction): Bragg’s law, Laue/Rotating crystal/Powder methods, reciprocal lattice, Ewald’s method & Brillouin zones.',
+            'Unit 3 (Crystal Bindings): Ionic, covalent, metallic, van der Waals & hydrogen bonds; cohesive energy & Madelung constant.',
+            'Unit 4 (Lattice Vibrations & Band Theory): Mono/diatomic chains, phonons, Dulong–Petit & Einstein heat capacity, Fermi energy, Hall effect, Bloch theorem & Kronig–Penney model.',
+          ],
+        },
+        {
+          'label': 'Part B — Nuclear Physics',
+          'items': [
+            'Unit 1 (Nuclear Forces & Decays): Mass, binding energy, magnetic dipole/electric quadrupole moments, deuteron, alpha/beta/gamma decay & radioactive series.',
+            'Unit 2 (Models & Reactions): Liquid drop & Bethe–Weizsäcker formula, single particle shell model, nuclear fission/fusion & reactors.',
+            'Unit 3 (Accelerators & Detectors): Van de Graaff, Cyclotron, Synchrotron; GM counter, semiconductor, scintillation & Wilson cloud chamber.',
+            'Unit 4 (Elementary Particles): Fundamental interactions, mediating quanta, antiparticles & particle classification.',
+          ],
+        },
+      ],
+    },
+    {
+      'code': 'PHY 305F',
+      'subject': 'Physics',
+      'type': 'Theory · 4 Credits',
+      'isPractical': false,
+      'title': 'Analog & Digital — Principles & Applications',
+      'description':
+          'Semiconductor junctions, two-port transistor modeling, JFET & MOSFET devices, followed by number systems, binary arithmetic, logic gates, Boolean algebra, K-maps, and combinational & sequential circuits.',
+      'metaLeft': 'Theory (Credits: 4+0)',
+      'metaRight': 'DDUGU Core',
+      'pdfUrl': unpgSem6PhysicsSyllabusPdf,
+      'pdfLabel': 'Physics 6th Sem Syllabus (PDF · 281 KB)',
+      'pdfFilename': 'Physics_6th_Sem_Syllabus.pdf',
+      'parts': [
+        {
+          'label': 'Part A — Analog Electronics',
+          'items': [
+            'Unit 1 (Semiconductor Junction): Fermi energy, carrier densities, drift/diffusion, work function, barrier potential/width, capacitance, diode equation & dynamic resistance.',
+            'Unit 2 (Transistor Modeling): Two-port Z, Y & h-parameters for CB/CE/CC; hybrid model impedance & gain analysis.',
+            'Unit 3 (JFET): N/P-channel construction, CS/CD/CG configs, Shockley equation, characteristics, biasing & BJT vs JFET comparison.',
+            'Unit 4 (MOSFET): DE-MOSFET & E-MOSFET construction, working, drain/transfer characteristics & JFET vs MOSFET comparison.',
+          ],
+        },
+        {
+          'label': 'Part B — Digital Electronics',
+          'items': [
+            'Unit 1 (Number System): Binary, Octal, Decimal, Hexadecimal; BCD, Excess-3, Parity, Gray, ASCII & EBCDIC codes.',
+            'Unit 2 (Binary Arithmetic): Addition, 9’s/10’s & 1’s/2’s complement subtraction, multiplication & division.',
+            'Unit 3 (Logic Gates): OR/AND/NOT/NOR/NAND/EX-OR/EX-NOR, De Morgan’s theorems, universal gates, Boolean algebra & K-maps.',
+            'Unit 4 (Combinational & Sequential): Half/full adders & subtractors, MUX/DEMUX, decoders/encoders, SR/JK/D flip-flops, shift registers & counters.',
+          ],
+        },
+      ],
+    },
+    {
+      'code': 'PHY 306F',
+      'subject': 'Physics',
+      'type': 'Practical · 2 Credits',
+      'isPractical': true,
+      'title': 'Practical (Analog & Digital Circuits)',
+      'description':
+          'Hands-on analog and digital electronics lab covering Richardson–Dushman equation, FET & MOSFET characteristics, basic logic gates, and TTL IC verification experiments.',
+      'metaLeft': 'Practical Lab (Credits: 0+2)',
+      'metaRight': '10 Experiments',
+      'pdfUrl': unpgSem6PhysicsSyllabusPdf,
+      'pdfLabel': 'Physics 6th Sem Syllabus (PDF · 281 KB)',
+      'pdfFilename': 'Physics_6th_Sem_Syllabus.pdf',
+      'parts': [
+        {
+          'label': 'Lab Experiment List (1–10)',
+          'items': [
+            '1. Verification of Richardson–Dushman equation & cathode work function.',
+            '2. Characteristics & parameters of a Field Effect Transistor (FET).',
+            '3. Characteristics of MOSFET.',
+            '4. Verification of truth table of OR, AND & NOT gates.',
+            '5–6. AND gate (TTL IC 7408) & OR gate (TTL IC 7432).',
+            '7–8. NAND gate (TTL IC 7400) & NOR gate (TTL IC 7402) as Universal gates.',
+            '9–10. NOT gate (TTL IC 7404) & Ex-OR gate (TTL IC 7486).',
+          ],
+        },
+      ],
     },
   ];
 
