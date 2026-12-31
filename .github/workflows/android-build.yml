@@ -3,13 +3,19 @@ name: Android CI & APK Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,3 +51,18 @@ jobs:
           name: vaibhav-geometer-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
+
+      - name: Prepare versioned APK for release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk "Vaibhav-Geometer-${GITHUB_REF_NAME}.apk"
+          sha256sum "Vaibhav-Geometer-${GITHUB_REF_NAME}.apk"
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Vaibhav Geometer ${{ github.ref_name }}"
+          files: "Vaibhav-Geometer-${{ github.ref_name }}.apk"
+          generate_release_notes: true
+          make_latest: true
