@@ -4,7 +4,7 @@ class AppConstants {
 
   static const String appName = 'Vaibhav Geometer';
   static const String appTagline = 'Math, Chess, Coding, Vibecoding, Badminton, Football, Philosophy';
-  static const String appVersion = '1.2.1';
+  static const String appVersion = '1.2.2';
   static const String authorName = 'Vaibhav Priyadarshi';
   static const String authorHandle = 'vaibhavgeometer';
   static const String authorEmail = 'vaibhav27182@gmail.com';

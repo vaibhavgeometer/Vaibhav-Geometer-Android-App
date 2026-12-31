@@ -29,7 +29,7 @@ class PdfService {
   static Future<File?> getCachedFile(String filename) async {
     final dir = await _cacheDir();
     final f = File('${dir.path}/${_safeName(filename)}');
-    return await f.exists() ? f : null;
+    return await f.exists() && await f.length() > 0 ? f : null;
   }
 
   static Future<File> savePdfBytes(String filename, List<int> bytes) async {
@@ -47,7 +47,7 @@ class PdfService {
     if (await file.exists() && await file.length() > 0) return file;
 
     final resp = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 45));
-    if (resp.statusCode != 200) {
+    if (resp.statusCode != 200 || resp.bodyBytes.isEmpty) {
       throw Exception('Download failed (HTTP ${resp.statusCode})');
     }
     return savePdfBytes(filename, resp.bodyBytes);
